@@ -1,5 +1,6 @@
+import * as SQLite from "expo-sqlite";
 import { Trash2 } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Modal,
@@ -56,6 +57,52 @@ const initialTasks = [
   },
 ];
 
+const initializeDatabase = async () => {
+  try {
+    const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS tasks (
+        id TEXT PRIMARY KEY NOT NULL,
+        title TEXT NOT NULL,
+        time TEXT,
+        category TEXT,
+        completed INTEGER DEFAULT 0
+      );
+    `);
+
+    const existingTasks = await db.getAllAsync("SELECT * FROM tasks");
+
+    if (existingTasks.length === 0) {
+      for (const task of initialTasks) {
+        await db.runAsync(
+          `INSERT INTO tasks (id, title, time, category, completed)
+           VALUES (?, ?, ?, ?, ?)`,
+          [
+            task.id,
+            task.title,
+            task.time,
+            task.category,
+            task.completed ? 1 : 0,
+          ],
+        );
+      }
+    }
+
+    const savedTasks = await db.getAllAsync("SELECT * FROM tasks");
+
+    console.log("Tasks loaded from database!");
+
+    return savedTasks.map((task) => ({
+      ...task,
+      completed: task.completed === 1,
+    }));
+  } catch (error) {
+    console.error("Database error:", error);
+    return null;
+  }
+};
+
 export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
   const [modalVisible, setModalVisible] = useState(false);
@@ -64,17 +111,47 @@ export default function App() {
   const [newCategory, setNewCategory] = useState("");
   const [newTime, setNewTime] = useState("");
 
+  useEffect(() => {
+    const loadTasks = async () => {
+      const savedTasks = await initializeDatabase();
+
+      if (savedTasks !== null) {
+        setTasks(savedTasks);
+      }
+    };
+
+    loadTasks();
+  }, []);
+
   const completedCount = tasks.filter((task) => task.completed).length;
 
   const progress =
     tasks.length === 0 ? 0 : (completedCount / tasks.length) * 100;
 
-  const toggleTask = (id) => {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task,
-      ),
-    );
+  const toggleTask = async (id) => {
+    try {
+      const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+      const task = tasks.find((item) => item.id === id);
+
+      if (!task) return;
+
+      const updatedStatus = !task.completed;
+
+      await db.runAsync("UPDATE tasks SET completed = ? WHERE id = ?", [
+        updatedStatus ? 1 : 0,
+        id,
+      ]);
+
+      setTasks((previousTasks) =>
+        previousTasks.map((item) =>
+          item.id === id ? { ...item, completed: updatedStatus } : item,
+        ),
+      );
+    } catch (error) {
+      console.error("Task update error:", error);
+      Alert.alert("Error", "Could not update task.");
+    }
   };
 
   const deleteTask = (id) => {
@@ -86,35 +163,61 @@ export default function App() {
       {
         text: "Delete",
         style: "destructive",
-        onPress: () => {
-          setTasks((previousTasks) =>
-            previousTasks.filter((task) => task.id !== id),
-          );
+        onPress: async () => {
+          try {
+            const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+            await db.runAsync("DELETE FROM tasks WHERE id = ?", [id]);
+
+            setTasks((previousTasks) =>
+              previousTasks.filter((task) => task.id !== id),
+            );
+
+            console.log("Task deleted successfully!");
+          } catch (error) {
+            console.error("Task delete error:", error);
+            Alert.alert("Error", "Could not delete task.");
+          }
         },
       },
     ]);
   };
 
-  const addTask = () => {
+  const addTask = async () => {
     if (!newTitle.trim()) {
       Alert.alert("Missing Information", "Please enter a task title.");
       return;
     }
 
-    const newTask = {
-      id: Date.now().toString(),
-      title: newTitle.trim(),
-      category: newCategory.trim() || "General",
-      time: newTime.trim() || "Anytime",
-      completed: false,
-    };
+    try {
+      const db = await SQLite.openDatabaseAsync("dayflow.db");
 
-    setTasks((previousTasks) => [...previousTasks, newTask]);
+      const newTask = {
+        id: Date.now().toString(),
+        title: newTitle.trim(),
+        category: newCategory.trim() || "General",
+        time: newTime.trim() || "Anytime",
+        completed: false,
+      };
 
-    setNewTitle("");
-    setNewCategory("");
-    setNewTime("");
-    setModalVisible(false);
+      await db.runAsync(
+        `INSERT INTO tasks (id, title, time, category, completed)
+       VALUES (?, ?, ?, ?, ?)`,
+        [newTask.id, newTask.title, newTask.time, newTask.category, 0],
+      );
+
+      setTasks((previousTasks) => [...previousTasks, newTask]);
+
+      setNewTitle("");
+      setNewCategory("");
+      setNewTime("");
+      setModalVisible(false);
+
+      console.log("Task saved successfully!");
+    } catch (error) {
+      console.error("Task save error:", error);
+      Alert.alert("Error", "Could not save task.");
+    }
   };
 
   return (
