@@ -16,7 +16,6 @@ export default function AddTaskModal({
   goToPreviousMonth,
   goToNextMonth,
   getCalendarDays,
-  setNewDate,
   selectedHour,
   setSelectedHour,
   selectedMinute,
@@ -122,15 +121,6 @@ export default function AddTaskModal({
                       ]}
                       onPress={() => {
                         setSelectedDate(date);
-
-                        setNewDate((previousDate) => {
-                          const updatedDate = new Date(date);
-                          updatedDate.setHours(
-                            previousDate.getHours(),
-                            previousDate.getMinutes(),
-                          );
-                          return updatedDate;
-                        });
                       }}
                     >
                       <Text
