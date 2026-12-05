@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, SafeAreaView, StatusBar } from "react-native";
+import { Alert, StatusBar } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import AddTaskModal from "./components/AddTaskModal";
 import HomeScreen from "./screens/HomeScreen";
 
@@ -11,39 +12,8 @@ import {
   updateTaskStatus,
 } from "./services/database";
 
+import initialTasks from "./constants/initialTasks";
 import styles from "./styles/styles";
-
-const initialTasks = [
-  {
-    id: "1",
-    title: "Practice DSA",
-    time: "09:00 AM",
-    category: "Programming",
-    completed: true,
-  },
-  {
-    id: "2",
-    title: "Study Computer Networks",
-    time: "11:00 AM",
-    category: "University",
-    completed: false,
-  },
-  {
-    id: "3",
-    title: "Work on DayFlow Project",
-    time: "02:00 PM",
-    category: "Development",
-    completed: false,
-  },
-  {
-    id: "4",
-    title: "Read English",
-    time: "05:00 PM",
-    category: "Personal",
-    completed: false,
-  },
-];
-
 export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
   const [modalVisible, setModalVisible] = useState(false);
@@ -189,50 +159,45 @@ export default function App() {
   };
 
   return (
-    <>
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar
-          barStyle="light-content"
-          backgroundColor={COLORS.background}
-        />
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
 
-        {/* Header */}
-        <HomeScreen
-          tasks={tasks}
-          completedCount={completedCount}
-          progress={progress}
-          COLORS={COLORS}
-          styles={styles}
-          toggleTask={toggleTask}
-          deleteTask={deleteTask}
-          setModalVisible={setModalVisible}
-        />
+      {/* Header */}
+      <HomeScreen
+        tasks={tasks}
+        completedCount={completedCount}
+        progress={progress}
+        COLORS={COLORS}
+        styles={styles}
+        toggleTask={toggleTask}
+        deleteTask={deleteTask}
+        setModalVisible={setModalVisible}
+      />
 
-        {/* Add Task Modal */}
-        <AddTaskModal
-          modalVisible={modalVisible}
-          setModalVisible={setModalVisible}
-          newTitle={newTitle}
-          setNewTitle={setNewTitle}
-          newCategory={newCategory}
-          setNewCategory={setNewCategory}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
-          calendarMonth={calendarMonth}
-          goToPreviousMonth={goToPreviousMonth}
-          goToNextMonth={goToNextMonth}
-          getCalendarDays={getCalendarDays}
-          selectedHour={selectedHour}
-          setSelectedHour={setSelectedHour}
-          selectedMinute={selectedMinute}
-          setSelectedMinute={setSelectedMinute}
-          selectedPeriod={selectedPeriod}
-          setSelectedPeriod={setSelectedPeriod}
-          COLORS={COLORS}
-          styles={styles}
-          addTask={addTask}
-        />
-      </SafeAreaView>
-    </>
+      {/* Add Task Modal */}
+      <AddTaskModal
+        modalVisible={modalVisible}
+        setModalVisible={setModalVisible}
+        newTitle={newTitle}
+        setNewTitle={setNewTitle}
+        newCategory={newCategory}
+        setNewCategory={setNewCategory}
+        selectedDate={selectedDate}
+        setSelectedDate={setSelectedDate}
+        calendarMonth={calendarMonth}
+        goToPreviousMonth={goToPreviousMonth}
+        goToNextMonth={goToNextMonth}
+        getCalendarDays={getCalendarDays}
+        selectedHour={selectedHour}
+        setSelectedHour={setSelectedHour}
+        selectedMinute={selectedMinute}
+        setSelectedMinute={setSelectedMinute}
+        selectedPeriod={selectedPeriod}
+        setSelectedPeriod={setSelectedPeriod}
+        COLORS={COLORS}
+        styles={styles}
+        addTask={addTask}
+      />
+    </SafeAreaView>
   );
 }
