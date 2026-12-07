@@ -14,11 +14,33 @@ export const initializeDatabase = async (initialTasks) => {
       );
     `);
 
+    await db.execAsync(`
+  CREATE TABLE IF NOT EXISTS app_settings (
+    id INTEGER PRIMARY KEY NOT NULL,
+    reminderMinutes INTEGER DEFAULT 5,
+    soundEnabled INTEGER DEFAULT 1
+  );
+`);
+
+    await db.runAsync(
+      `INSERT OR IGNORE INTO app_settings
+   (id, reminderMinutes, soundEnabled)
+   VALUES (1, 5, 1)`,
+    );
+
     await db
       .execAsync(
         `
         ALTER TABLE tasks ADD COLUMN date TEXT;
       `,
+      )
+      .catch(() => {});
+
+    await db
+      .execAsync(
+        `
+    ALTER TABLE tasks ADD COLUMN notificationId TEXT;
+  `,
       )
       .catch(() => {});
 
@@ -76,5 +98,48 @@ export const addTaskToDatabase = async (task) => {
     `INSERT INTO tasks (id, title, time, category, completed, date)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [task.id, task.title, task.time, task.category, 0, task.date],
+  );
+};
+
+export const editTaskInDatabase = async (task) => {
+  const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+  await db.runAsync(
+    `UPDATE tasks
+     SET title = ?, category = ?, date = ?, time = ?
+     WHERE id = ?`,
+    [task.title, task.category, task.date, task.time, task.id],
+  );
+};
+
+export const saveNotificationId = async (taskId, notificationId) => {
+  const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+  await db.runAsync("UPDATE tasks SET notificationId = ? WHERE id = ?", [
+    notificationId,
+    taskId,
+  ]);
+};
+
+export const getAppSettings = async () => {
+  const db = await SQLite.openDatabaseAsync("dayflow.db");
+  const settings = await db.getFirstAsync(
+    "SELECT * FROM app_settings WHERE id = 1",
+  );
+
+  return {
+    reminderMinutes: settings?.reminderMinutes ?? 5,
+    soundEnabled: settings?.soundEnabled === 1,
+  };
+};
+
+export const saveAppSettings = async (settings) => {
+  const db = await SQLite.openDatabaseAsync("dayflow.db");
+
+  await db.runAsync(
+    `UPDATE app_settings
+     SET reminderMinutes = ?, soundEnabled = ?
+     WHERE id = 1`,
+    [settings.reminderMinutes, settings.soundEnabled ? 1 : 0],
   );
 };

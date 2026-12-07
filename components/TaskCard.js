@@ -1,10 +1,11 @@
-import { Trash2 } from "lucide-react-native";
+import { Pencil, Trash2 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
 export default function TaskCard({
   task,
   toggleTask,
   deleteTask,
+  openEditTask,
   styles,
   COLORS,
 }) {
@@ -33,6 +34,13 @@ export default function TaskCard({
 
       <View style={styles.taskRight}>
         <Text style={styles.taskTime}>{task.time}</Text>
+        <Pressable
+          onPress={() => openEditTask(task)}
+          hitSlop={10}
+          style={{ padding: 8 }}
+        >
+          <Pencil size={19} color={COLORS.blue} strokeWidth={2} />
+        </Pressable>
 
         <Pressable
           style={styles.deleteButton}

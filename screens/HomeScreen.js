@@ -3,13 +3,17 @@ import TaskCard from "../components/TaskCard";
 
 export default function HomeScreen({
   tasks,
+  viewDate,
+  setViewDate,
   completedCount,
   progress,
   COLORS,
   styles,
   toggleTask,
   deleteTask,
+  openEditTask,
   setModalVisible,
+  onOpenSettings,
 }) {
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
@@ -23,9 +27,95 @@ export default function HomeScreen({
           </Text>
         </View>
 
-        <View style={styles.profileCircle}>
-          <Text style={styles.profileText}>S</Text>
+        <Pressable
+          onPress={onOpenSettings}
+          style={{
+            width: 45,
+            height: 45,
+            borderRadius: 23,
+            backgroundColor: COLORS.card,
+            justifyContent: "center",
+            alignItems: "center",
+            borderWidth: 1,
+            borderColor: COLORS.border,
+          }}
+        >
+          <Text style={{ fontSize: 23 }}>⚙️</Text>
+        </Pressable>
+      </View>
+
+      {/* Date Navigation */}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: COLORS.card,
+          padding: 14,
+          borderRadius: 16,
+          marginVertical: 20,
+        }}
+      >
+        <Pressable
+          onPress={() =>
+            setViewDate(
+              new Date(
+                viewDate.getFullYear(),
+                viewDate.getMonth(),
+                viewDate.getDate() - 1,
+              ),
+            )
+          }
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+            backgroundColor: COLORS.primary,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ color: COLORS.text, fontSize: 30 }}>‹</Text>
+        </Pressable>
+
+        <View style={{ alignItems: "center" }}>
+          <Text style={{ color: COLORS.secondaryText, fontSize: 12 }}>
+            SELECTED DATE
+          </Text>
+
+          <Text
+            style={{
+              color: COLORS.text,
+              fontSize: 16,
+              fontWeight: "bold",
+              marginTop: 5,
+            }}
+          >
+            {viewDate.toDateString()}
+          </Text>
         </View>
+
+        <Pressable
+          onPress={() =>
+            setViewDate(
+              new Date(
+                viewDate.getFullYear(),
+                viewDate.getMonth(),
+                viewDate.getDate() + 1,
+              ),
+            )
+          }
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+            backgroundColor: COLORS.primary,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ color: COLORS.text, fontSize: 30 }}>›</Text>
+        </Pressable>
       </View>
 
       {/* Progress Card */}
@@ -75,7 +165,11 @@ export default function HomeScreen({
 
       {/* Task List */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Today's Tasks</Text>
+        <Text style={styles.sectionTitle}>
+          {viewDate.toDateString() === new Date().toDateString()
+            ? "Today's Tasks"
+            : "Tasks for Selected Date"}
+        </Text>
         <Text style={styles.taskCount}>{tasks.length} Tasks</Text>
       </View>
 
@@ -93,6 +187,7 @@ export default function HomeScreen({
             task={task}
             toggleTask={toggleTask}
             deleteTask={deleteTask}
+            openEditTask={openEditTask}
             styles={styles}
             COLORS={COLORS}
           />
